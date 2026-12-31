@@ -1,7 +1,7 @@
 # Phase 13C Milestone 3 — External Dependency Tracker & Project Freeze
 
 > **Project State:** **FROZEN** at Phase 13C Milestone 3 (Pre-Execution).
-> **Prerequisite Audit:** **0 / 6** resume conditions met (`NO-GO`).
+> **Prerequisite Audit:** **0 / 8** external dependency items met (`NO-GO`; items #1–#6 govern data/annotation prerequisites, items #7–#8 govern read-only lock and execution authorization).
 > **Clinical Predictions Gate:** `CLINICAL_PREDICTIONS_ENABLED=false` (unchanged).
 > **Phase 13D:** Not started.
 > **Production Database (`ecg_ctmt`):** Untouched and never accessed.

@@ -587,7 +587,7 @@ Verification-only phase (`CLINICAL_PREDICTIONS_ENABLED=false`, disposable `ecg_c
 - Phase 15G Final Software Release Readiness Audit & Phase Closure completed in [`docs/PHASE15G_FINAL_RELEASE_READINESS_AUDIT.md`](PHASE15G_FINAL_RELEASE_READINESS_AUDIT.md).
 - **Summary Verdicts:**
   - Report-summary software readiness: **PASS (with minor hygiene items)**
-  - Actual public production deployment readiness: **FAIL / NOT VERIFIED** (CI/CD, cloud/TLS automation, backup/DR drills, monitoring, and load testing pending in Phase 16)
+  - Actual public production deployment readiness: **FAIL / NOT VERIFIED** (local load testing and remediations completed in Phase 16A; CI/CD, cloud/TLS automation, backup/DR drills, and monitoring pending in Phase 16B)
   - Clinical prediction readiness: **NOT ESTABLISHED** (`CLINICAL_PREDICTIONS_ENABLED=false`)
   - Regulatory clearance: **NOT ESTABLISHED**
 
