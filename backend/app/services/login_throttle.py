@@ -36,6 +36,13 @@ def _client() -> aioredis.Redis:
     return aioredis.from_url(str(get_settings().redis_url), socket_connect_timeout=1.5, socket_timeout=1.5)
 
 
+async def _safe_close(client: aioredis.Redis) -> None:
+    try:
+        await client.aclose()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 async def check_login_allowed(client_ip: str, username: str) -> ThrottleState:
     """Check whether IP or account is currently locked out."""
     settings = get_settings()
@@ -57,7 +64,7 @@ async def check_login_allowed(client_ip: str, username: str) -> ThrottleState:
         logger.warning("auth.rate_limit_redis_unavailable", op="check", error=type(exc).__name__)
         return ThrottleState(False, 0, 0, 0, "none", False)
     finally:
-        await client.aclose()
+        await _safe_close(client)
 
 
 async def record_login_failure(client_ip: str, username: str) -> ThrottleState:
@@ -82,7 +89,7 @@ async def record_login_failure(client_ip: str, username: str) -> ThrottleState:
         logger.warning("auth.rate_limit_redis_unavailable", op="record", error=type(exc).__name__)
         return ThrottleState(False, 0, 0, 0, "none", False)
     finally:
-        await client.aclose()
+        await _safe_close(client)
 
 
 async def clear_account_failures(username: str) -> None:
@@ -94,7 +101,7 @@ async def clear_account_failures(username: str) -> None:
     except Exception as exc:  # noqa: BLE001
         logger.warning("auth.rate_limit_redis_unavailable", op="clear", error=type(exc).__name__)
     finally:
-        await client.aclose()
+        await _safe_close(client)
 
 
 def account_audit_id(username: str) -> str:

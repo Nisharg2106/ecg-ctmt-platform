@@ -2,6 +2,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.core.config import get_settings
 from app.core.security import create_token, decode_token, verify_password
@@ -56,8 +57,8 @@ async def login(
 
     result = await db.execute(select(User).where(User.auth_provider_id == form_data.username))
     user = result.scalar_one_or_none()
-    if user is None or user.hashed_password is None or not verify_password(
-        form_data.password, user.hashed_password
+    if user is None or user.hashed_password is None or not await run_in_threadpool(
+        verify_password, form_data.password, user.hashed_password
     ):
         fail_state = await record_login_failure(client_ip, form_data.username)
         await write_audit_log(
