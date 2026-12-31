@@ -1,0 +1,46 @@
+{
+  "total_files_scanned": 2,
+  "total_valid_pdfs": 2,
+  "total_unreadable_files": 0,
+  "total_pages_scanned": 2,
+  "pages_with_raster_images": 2,
+  "pages_with_vector_paths": 0,
+  "pages_with_embedded_text": 0,
+  "pages_raster_only": 2,
+  "pages_vector_only": 0,
+  "pages_hybrid": 0,
+  "pages_classified_via_embedded_text": 0,
+  "pages_classified_via_local_ocr": 2,
+  "pages_insufficient_text_requires_ocr": 0,
+  "feasibility_breakdown": {
+    "potentially_suitable": 2,
+    "technically_inspectable": 0,
+    "limited_quality": 0,
+    "unreadable_or_unsupported": 0
+  },
+  "estimated_modality_tallies": {
+    "likely_ecg_pattern": 1,
+    "likely_ctmt_pattern": 1,
+    "mixed_or_multi_phase_pattern": 0,
+    "insufficient_text_requires_ocr": 0,
+    "other_or_unrecognized_pattern": 0
+  },
+  "page_geometry_breakdown": {
+    "standard_letter_portrait": 0,
+    "standard_letter_landscape": 1,
+    "standard_a4_portrait": 0,
+    "standard_a4_landscape": 0,
+    "wide_aspect_strip": 0,
+    "other_custom_dimension": 1
+  },
+  "error_counts": {
+    "EMPTY_FILE": 0,
+    "NON_PDF_HEADER": 0,
+    "PASSWORD_ENCRYPTED": 0,
+    "MALFORMED_OR_CORRUPT": 0,
+    "IO_READ_FAILURE": 0
+  },
+  "ocr_enabled": true,
+  "disclaimer": "NOTICE: Feasibility classifications reflect technical document inspectability and structural properties only. They DO NOT establish or guarantee numerical ECG extraction accuracy, CTMT measurement validity, or clinical diagnostic reliability.",
+  "privacy_notice": "STRICTLY PHI-FREE: Zero patient identifiers, file paths, or text contents are stored."
+}

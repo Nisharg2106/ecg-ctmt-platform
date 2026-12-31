@@ -1,0 +1,68 @@
+import { FormEvent, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ApiError, login } from "../api/client";
+import { useAuth } from "../state/auth";
+
+export default function LoginPage() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const setSession = useAuth((s) => s.setSession);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? "/";
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      setSession(await login(username, password));
+      const role = useAuth.getState().role;
+      const target = role === "viewer" && from === "/" ? "/ecg-viewer" : from;
+      navigate(target, { replace: true });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not reach the server");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <h1 className="text-lg font-semibold">Sign in</h1>
+        <label className="block text-sm">
+          Username
+          <input
+            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            required
+          />
+        </label>
+        <label className="block text-sm">
+          Password
+          <input
+            type="password"
+            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full rounded bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+    </div>
+  );
+}

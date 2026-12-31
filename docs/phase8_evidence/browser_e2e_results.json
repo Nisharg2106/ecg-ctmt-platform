@@ -1,0 +1,107 @@
+[
+ {
+  "name": "login through the production bundle (cross-origin API call, CORS + CSP)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "clinician navigation incl. Phase 5 ECG Viewer",
+  "pass": true,
+  "detail": "[\"Upload\",\"Review queue\",\"ECG Viewer\",\"Dashboard\"]"
+ },
+ {
+  "name": "upload navigates to the upload detail route",
+  "pass": true,
+  "detail": "https://127.0.0.1:8443/uploads/8aad995e-98b0-4a3e-bb49-0e9ffdf59efc"
+ },
+ {
+  "name": "processing status panel reaches 'Awaiting clinician review'",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "three multimodal result cards (ECG / CTMT / Combined)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "real card data bound to the upload (patient ref + report id)",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "predictions stay disabled: policy gate shown on all 3 cards, nothing predicted, no probability bars",
+  "pass": true,
+  "detail": "disabled=3 withheld=3 bars=0"
+ },
+ {
+  "name": "PDF page analysis lists the 3 pages",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "page previews load as blob: images under the CSP",
+  "pass": true,
+  "detail": "[{\"s\":\"blob:\",\"w\":773}]"
+ },
+ {
+  "name": "synthetic demo toggle works",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "demo mode hides the real-upload status panel",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "review queue lists the draft",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "review page loads with the no-automated-findings notice",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "approval is gated by attestation, then succeeds and returns to the queue",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "approved draft left the pending queue (server-side state)",
+  "pass": true,
+  "detail": "pending items: 0"
+ },
+ {
+  "name": "ECG Viewer route renders",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "dashboard renders real metrics",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "sign out returns to /login and clears the token",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "name": "zero CSP violations during the whole session",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "name": "no requests to any foreign origin",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "name": "no console errors / page errors",
+  "pass": true,
+  "detail": "[]"
+ }
+]

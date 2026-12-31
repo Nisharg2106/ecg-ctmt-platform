@@ -1,0 +1,145 @@
+{
+  "_note": "Produced from a SYNTHETIC corpus (generated test fixtures). Shown only to document the report format.",
+  "census_schema": [
+    "pdf_census",
+    "1.0"
+  ],
+  "classification": {
+    "document_flags": {
+      "no_ctmt_pages_detected": 3,
+      "no_ecg_pages_detected": 4
+    },
+    "orientation_reliable": {
+      "True": 6
+    },
+    "page_type": {
+      "ctmt": 3,
+      "ecg": 1,
+      "uncertain": 2
+    },
+    "review": {
+      "not_required": 4,
+      "required": 2
+    },
+    "review_reasons": {
+      "insufficient_text_evidence": 2
+    }
+  },
+  "document_features": {
+    "bytes": {
+      "0 KiB": 1,
+      "1-99 KiB": 1,
+      "100-999 KiB": 3,
+      "1000-9999 KiB": 1
+    },
+    "doc_has_raster_pages": {
+      "yes": 3
+    },
+    "doc_has_vector_graphics": {
+      "yes": 1
+    },
+    "errors": {
+      "unreadable_or_encrypted": 1
+    },
+    "page_count": {
+      "1-1": 4,
+      "2-3": 1
+    },
+    "producer_family": {
+      "synthetic_fixture": 5
+    }
+  },
+  "documents": {
+    "has_raster_pages": 3,
+    "has_vector_graphics_pages": 1,
+    "readable": 5,
+    "total": 6,
+    "unreadable_or_failed": 1
+  },
+  "interpretation_hints": {
+    "effective_dpi": "below 150 limits trace and calibration precision",
+    "raster_tracing_needed_when": "content_mode in {raster_only, raster_with_text_layer} (waveform must be traced from pixels)",
+    "vector_traces_likely_when": "content_mode=vector_graphics and long_paths_waveform_candidates>=1 (exact waveform recovery possible)"
+  },
+  "limits": {
+    "max_bytes": 209715200,
+    "max_objects_per_page": 300000,
+    "max_pages_per_document": 200,
+    "max_pdfs": 2000,
+    "suppress_below": 1
+  },
+  "page_features": {
+    "content_mode": {
+      "raster_only": 4,
+      "text_only": 1,
+      "vector_graphics": 1
+    },
+    "gain_mm_mV_printed": {
+      "10": 2
+    },
+    "image_objects": {
+      "0": 2,
+      "1-9": 4
+    },
+    "line_like_paths_grid_candidates": {
+      "0": 4,
+      "10-99": 1,
+      "100-999": 1
+    },
+    "long_paths_waveform_candidates": {
+      "0": 5,
+      "10-99": 1
+    },
+    "path_objects": {
+      "0": 4,
+      "10-99": 1,
+      "100-999": 1
+    },
+    "rotation": {
+      "0": 6
+    },
+    "size_class": {
+      "A4_landscape": 3,
+      "A4_portrait": 3
+    },
+    "speed_mm_s_printed": {
+      "25": 2
+    },
+    "text_chars": {
+      "0": 4,
+      "40-399": 1,
+      "400-3999": 1
+    },
+    "text_objects": {
+      "0": 4,
+      "10-99": 1,
+      "100-999": 1
+    },
+    "unambiguous_lead_labels": {
+      "0": 4,
+      "1-4": 1,
+      "9+": 1
+    }
+  },
+  "pages": {
+    "total": 6
+  },
+  "phi_policy": "No filenames, paths, page text, metadata strings or identifiers are recorded. Only coarse counts, allow-listed numeric calibration values and an allow-listed software family are reported.",
+  "raster_images": {
+    "effective_dpi": {
+      "150-199": 1,
+      "200-299": 3
+    },
+    "image_colorspace_id": {
+      "1": 2,
+      "2": 2
+    },
+    "image_filters": {
+      "DCTDecode": 1,
+      "FlateDecode": 3
+    },
+    "image_page_coverage": {
+      ">=80%": 4
+    }
+  }
+}

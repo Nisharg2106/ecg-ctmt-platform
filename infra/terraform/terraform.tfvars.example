@@ -1,0 +1,20 @@
+# ==============================================================================
+# ECG-CTMT Platform — AWS Staging Terraform Example Variables
+# Copy to 'terraform.tfvars' before deployment. Never commit real secrets.
+# ==============================================================================
+
+aws_region                   = "ap-south-1"
+vpc_cidr                     = "10.100.0.0/16"
+environment                  = "staging"
+ec2_instance_type            = "t4g.xlarge"
+ec2_volume_size_gb           = 100
+rds_engine_version           = "16.3"
+rds_instance_class           = "db.t4g.medium"
+rds_allocated_storage_gb     = 50
+rds_max_allocated_storage_gb = 200
+rds_multi_az                 = false
+backup_retention_days        = 14
+allowed_ingress_cidrs        = [
+  "203.0.113.50/32", # Replace with authorized corporate VPN / hospital office IP
+  "198.51.100.25/32"
+]

@@ -1,0 +1,94 @@
+{
+  "taxonomy_version": "ptbxl-default-v1",
+  "source": "PTB-XL scp_statements.csv, collapsed to internal labels",
+  "labels": {
+    "sinus_rhythm_normal": {
+      "scp_codes": [
+        "NORM",
+        "SR"
+      ],
+      "description": "Normal sinus rhythm, no diagnostic abnormality"
+    },
+    "myocardial_infarction": {
+      "scp_codes": [
+        "MI",
+        "IMI",
+        "AMI",
+        "LMI",
+        "PMI",
+        "IPLMI",
+        "IPMI",
+        "ALMI",
+        "ASMI",
+        "INJAS",
+        "INJAL",
+        "INJIN",
+        "INJLA"
+      ],
+      "description": "Myocardial infarction (any territory)"
+    },
+    "st_t_changes": {
+      "scp_codes": [
+        "STTC",
+        "NDT",
+        "NST_",
+        "DIG",
+        "LNGQT",
+        "ISC_",
+        "ISCAL",
+        "ISCAN",
+        "ISCAS",
+        "ISCIL",
+        "ISCIN",
+        "ISCLA"
+      ],
+      "description": "ST/T wave changes, ischemia-suggestive"
+    },
+    "conduction_disturbance": {
+      "scp_codes": [
+        "CD",
+        "LAFB",
+        "IRBBB",
+        "CRBBB",
+        "CLBBB",
+        "ILBBB",
+        "1AVB",
+        "2AVB",
+        "3AVB",
+        "WPW"
+      ],
+      "description": "Conduction disturbance (bundle branch block, AV block, WPW)"
+    },
+    "hypertrophy": {
+      "scp_codes": [
+        "HYP",
+        "LVH",
+        "RVH",
+        "LAO/LAE",
+        "RAO/RAE",
+        "SEHYP"
+      ],
+      "description": "Chamber hypertrophy (ventricular or atrial)"
+    },
+    "atrial_fibrillation_flutter": {
+      "scp_codes": [
+        "AFIB",
+        "AFLT"
+      ],
+      "description": "Atrial fibrillation or flutter"
+    },
+    "other_rhythm_abnormality": {
+      "scp_codes": [
+        "SVARR",
+        "BIGU",
+        "PACE",
+        "PSVT",
+        "PVC",
+        "SVTAC",
+        "TRIGU"
+      ],
+      "description": "Other rhythm abnormality not covered above"
+    }
+  },
+  "unmapped_label": "unmapped_scp_code"
+}

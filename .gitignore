@@ -1,0 +1,41 @@
+# --- Secrets ---
+.env
+.env.*
+*.env
+*.env.local
+!*.env.example
+!.env.example
+# --- Dataset exports: pseudonymised but still sensitive; never commit ---
+raw*.csv
+**/records*.csv
+**/eligible*.csv
+**/splits*.csv
+**/paired_manifest*.json
+ml/datasets/exports/
+# --- PHI / real data: never commit ---
+data/
+sample_data/
+Smaple*/
+*.pdf
+*.dcm
+backup_CardioScan_AI.zip
+ECG-CTMT-PHASE-13.zip
+.vite/
+**/pdfpipeline_out/
+**/manifest.json
+# --- Python / Node / tooling ---
+__pycache__/
+*.egg-info/
+.ruff_cache/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+**/features.csv
+**/page_features*.csv
+ml/**/runs/
+**/run_*/run.json
+*.tsbuildinfo
+
+# CI browser-E2E throwaway TLS material
+infra/tls/*.pem

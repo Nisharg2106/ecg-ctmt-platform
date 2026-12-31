@@ -1,0 +1,254 @@
+[
+  {
+    "rule": "DF-DIGEST",
+    "severity": "info",
+    "file": "backend/Dockerfile",
+    "message": "base images are tag-pinned but not digest-pinned (digest pinning gives reproducible, auditable builds)"
+  },
+  {
+    "rule": "DF-DIGEST",
+    "severity": "info",
+    "file": "backend/Dockerfile.prod",
+    "message": "base images are tag-pinned but not digest-pinned (digest pinning gives reproducible, auditable builds)"
+  },
+  {
+    "rule": "DF-DIGEST",
+    "severity": "info",
+    "file": "frontend/Dockerfile",
+    "message": "base images are tag-pinned but not digest-pinned (digest pinning gives reproducible, auditable builds)"
+  },
+  {
+    "rule": "DF-ROOT",
+    "severity": "warn",
+    "file": "frontend/Dockerfile",
+    "message": "the final stage runs as root (add a non-root USER)"
+  },
+  {
+    "rule": "DF-DIGEST",
+    "severity": "info",
+    "file": "frontend/Dockerfile.prod",
+    "message": "base images are tag-pinned but not digest-pinned (digest pinning gives reproducible, auditable builds)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'postgres' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'redis' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'minio' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'backend-migrate' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'backend-migrate' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'backend-api' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'celery-worker' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'frontend' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'frontend' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.prod-test.yml",
+    "message": "service 'tls-proxy' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.staging.yml",
+    "message": "service 'backend-migrate' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.staging.yml",
+    "message": "service 'backend-migrate' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.staging.yml",
+    "message": "service 'celery-worker' has no healthcheck"
+  },
+  {
+    "rule": "CP-PORTS",
+    "severity": "warn",
+    "file": "infra/docker-compose.staging.yml",
+    "message": "service 'reverse-proxy' publishes port '80:80' on all interfaces"
+  },
+  {
+    "rule": "CP-PORTS",
+    "severity": "warn",
+    "file": "infra/docker-compose.staging.yml",
+    "message": "service 'reverse-proxy' publishes port '443:443' on all interfaces"
+  },
+  {
+    "rule": "CP-INLINE-CRED",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'postgres' sets POSTGRES_PASSWORD to a literal value (use a secret store/env var)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'postgres' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'redis' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-INLINE-CRED",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'minio' sets MINIO_ROOT_PASSWORD to a literal value (use a secret store/env var)"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'minio' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LATEST",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'hapi-fhir' uses unpinned image 'hapiproject/hapi:latest'"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'hapi-fhir' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'backend-migrate' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'backend-migrate' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-RELOAD",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'backend-api' runs with --reload"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'backend-api' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'backend-api' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'celery-worker' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'celery-worker' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-LATEST",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'mlflow' uses unpinned image 'ghcr.io/mlflow/mlflow:latest'"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'mlflow' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-HEALTH",
+    "severity": "warn",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'frontend' has no healthcheck"
+  },
+  {
+    "rule": "CP-LIMITS",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "service 'frontend' has no resource limits (sizes must be measured, not guessed)"
+  },
+  {
+    "rule": "CP-VERSION",
+    "severity": "info",
+    "file": "infra/docker-compose.yml",
+    "message": "the 'version' key is obsolete in Compose v2"
+  },
+  {
+    "rule": "APP-RATELIMIT",
+    "severity": "warn",
+    "file": "backend/app/api/v1/auth.py",
+    "message": "no login rate limiting/lockout is implemented (needs WAF/ALB rules or a shared limiter)"
+  },
+  {
+    "rule": "REPO-ENVFILE",
+    "severity": "warn",
+    "file": "frontend/.env",
+    "message": "populated env file present (must never be distributed)"
+  },
+  {
+    "rule": "REPO-ENVFILE",
+    "severity": "warn",
+    "file": "infra/backend.env",
+    "message": "populated env file present (must never be distributed)"
+  }
+]

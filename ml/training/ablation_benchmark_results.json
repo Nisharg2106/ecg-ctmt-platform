@@ -1,0 +1,310 @@
+{
+  "summary": {
+    "combined_multimodal": {
+      "accuracy": 0.0625,
+      "macro_f1": 0.025,
+      "ece": 0.1621
+    },
+    "standalone_ecg_baseline": {
+      "accuracy": 0.25,
+      "macro_f1": 0.08
+    },
+    "standalone_ctmt_baseline": {
+      "accuracy": 0.3125,
+      "macro_f1": 0.1941
+    },
+    "multimodal_ecg_masked": {
+      "accuracy": 0.125,
+      "macro_f1": 0.0471
+    },
+    "multimodal_ctmt_masked": {
+      "accuracy": 0.25,
+      "macro_f1": 0.08
+    }
+  },
+  "combined_multimodal_detailed": {
+    "model_type": "multimodal",
+    "mask_branch": "none",
+    "sample_count": 16,
+    "accuracy": 0.0625,
+    "macro_f1": 0.025,
+    "weighted_f1": 0.0156,
+    "auroc_ovr": 0.4929,
+    "expected_calibration_error": 0.1621,
+    "brier_score": 0.803,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0
+      ]
+    ],
+    "per_class_metrics": {
+      "normal_sinus_negative_stress": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "provocable_myocardial_ischemia": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "prior_infarction_fixed_defect": {
+        "sensitivity_recall": 0.0,
+        "specificity": 0.8333,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 2,
+        "true_negatives": 10
+      },
+      "conduction_chronotropic_impairment": {
+        "sensitivity_recall": 0.5,
+        "specificity": 0.0714,
+        "precision": 0.0714,
+        "true_positives": 1,
+        "false_negatives": 1,
+        "false_positives": 13,
+        "true_negatives": 1
+      },
+      "hypertensive_hypertrophic_response": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 2,
+        "false_positives": 0,
+        "true_negatives": 14
+      }
+    }
+  },
+  "standalone_ecg_detailed": {
+    "model_type": "ecg_only",
+    "mask_branch": "none",
+    "sample_count": 16,
+    "accuracy": 0.25,
+    "macro_f1": 0.08,
+    "weighted_f1": 0.1,
+    "auroc_ovr": 0.5589,
+    "expected_calibration_error": 0.0358,
+    "brier_score": 0.7953,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0,
+        0
+      ]
+    ],
+    "per_class_metrics": {
+      "normal_sinus_negative_stress": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "provocable_myocardial_ischemia": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "prior_infarction_fixed_defect": {
+        "sensitivity_recall": 1.0,
+        "specificity": 0.0,
+        "precision": 0.25,
+        "true_positives": 4,
+        "false_negatives": 0,
+        "false_positives": 12,
+        "true_negatives": 0
+      },
+      "conduction_chronotropic_impairment": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 2,
+        "false_positives": 0,
+        "true_negatives": 14
+      },
+      "hypertensive_hypertrophic_response": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 2,
+        "false_positives": 0,
+        "true_negatives": 14
+      }
+    }
+  },
+  "standalone_ctmt_detailed": {
+    "model_type": "ctmt_only",
+    "mask_branch": "none",
+    "sample_count": 16,
+    "accuracy": 0.3125,
+    "macro_f1": 0.1941,
+    "weighted_f1": 0.1801,
+    "auroc_ovr": 0.6899,
+    "expected_calibration_error": 0.0919,
+    "brier_score": 0.803,
+    "confusion_matrix": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        1,
+        0
+      ]
+    ],
+    "per_class_metrics": {
+      "normal_sinus_negative_stress": {
+        "sensitivity_recall": 1.0,
+        "specificity": 0.25,
+        "precision": 0.3077,
+        "true_positives": 4,
+        "false_negatives": 0,
+        "false_positives": 9,
+        "true_negatives": 3
+      },
+      "provocable_myocardial_ischemia": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "prior_infarction_fixed_defect": {
+        "sensitivity_recall": 0.0,
+        "specificity": 1.0,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 4,
+        "false_positives": 0,
+        "true_negatives": 12
+      },
+      "conduction_chronotropic_impairment": {
+        "sensitivity_recall": 0.5,
+        "specificity": 0.9286,
+        "precision": 0.5,
+        "true_positives": 1,
+        "false_negatives": 1,
+        "false_positives": 1,
+        "true_negatives": 13
+      },
+      "hypertensive_hypertrophic_response": {
+        "sensitivity_recall": 0.0,
+        "specificity": 0.9286,
+        "precision": 0.0,
+        "true_positives": 0,
+        "false_negatives": 2,
+        "false_positives": 1,
+        "true_negatives": 13
+      }
+    }
+  }
+}

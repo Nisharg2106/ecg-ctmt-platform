@@ -1,0 +1,222 @@
+name: ECG-CTMT Staging CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_BACKEND_REPO: ecg-ctmt/backend
+  ECR_FRONTEND_REPO: ecg-ctmt/frontend
+  CLINICAL_PREDICTIONS_ENABLED: "false"
+
+jobs:
+  # ============================================================================
+  # 1. Code Quality & Static Security Analysis
+  # ============================================================================
+  static-and-lint:
+    name: Static Code Quality & Security Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Run Platform AST Static Checker
+        run: |
+          python backend/scripts/static_check.py
+
+  # ============================================================================
+  # 2. Backend Automated Test Suite
+  # ============================================================================
+  backend-tests:
+    name: Backend Unit & Integration Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr libpq-dev
+
+      - name: Install Python dependencies
+        run: |
+          cd backend
+          pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run Backend Pytest Suite
+        run: |
+          cd backend
+          PYTHONPATH=. pytest tests/ -v --cov=app --cov-report=xml
+
+  # ============================================================================
+  # 3. Machine Learning Methodology & Scientific Validity Tests
+  # ============================================================================
+  ml-tests:
+    name: ML Scientific Validity & Metric Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install ML test dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pytest pytest-asyncio numpy scikit-learn torch
+
+      - name: Run ML Scientific Validity Tests
+        run: |
+          pytest ml/tests/ -v
+
+  # ============================================================================
+  # 4. Container Build & CVE Vulnerability Scanning
+  # ============================================================================
+  container-security-scan:
+    name: Docker Build & Vulnerability Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Backend Production Image
+        run: |
+          docker build --target production -t ecg-ctmt-backend:${{ github.sha }} backend/
+
+      - name: Build Frontend Production Image
+        run: |
+          docker build --target production -t ecg-ctmt-frontend:${{ github.sha }} frontend/
+
+      - name: Scan Backend Image for Critical CVEs
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ecg-ctmt-backend:${{ github.sha }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+      - name: Scan Frontend Image for Critical CVEs
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ecg-ctmt-frontend:${{ github.sha }}
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          vuln-type: "os,library"
+          severity: "CRITICAL"
+
+  # ============================================================================
+  # 5. ECR Publishing (Main Branch Only)
+  # ============================================================================
+  publish-ecr:
+    name: Publish Images to Amazon ECR
+    needs: [static-and-lint, backend-tests, ml-tests, container-security-scan]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ github.sha }}
+      ecr_registry: ${{ steps.login-ecr.outputs.registry }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (OIDC Role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_OIDC_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, Tag, and Push Backend Image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build --target production -t $REGISTRY/$ECR_BACKEND_REPO:$IMAGE_TAG -t $REGISTRY/$ECR_BACKEND_REPO:staging-latest backend/
+          docker push $REGISTRY/$ECR_BACKEND_REPO:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_BACKEND_REPO:staging-latest
+
+      - name: Build, Tag, and Push Frontend Image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build --target production -t $REGISTRY/$ECR_FRONTEND_REPO:$IMAGE_TAG -t $REGISTRY/$ECR_FRONTEND_REPO:staging-latest frontend/
+          docker push $REGISTRY/$ECR_FRONTEND_REPO:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_FRONTEND_REPO:staging-latest
+
+  # ============================================================================
+  # 6. Staging Deployment (Requires Manual Human Approval in GitHub Environment)
+  # ============================================================================
+  deploy-staging:
+    name: Deploy to AWS Staging Environment
+    needs: [publish-ecr]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.ecg-ctmt.internal
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GITHUB_OIDC_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Execute Remote Deployment via AWS SSM Run Command
+        env:
+          ECR_REGISTRY: ${{ needs.publish-ecr.outputs.ecr_registry }}
+          IMAGE_TAG: ${{ needs.publish-ecr.outputs.image_tag }}
+          STAGING_INSTANCE_ID: ${{ secrets.AWS_STAGING_EC2_INSTANCE_ID }}
+        run: |
+          echo "Triggering deployment on Staging EC2 instance $STAGING_INSTANCE_ID for image tag $IMAGE_TAG..."
+          aws ssm send-command \
+            --instance-ids "$STAGING_INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --parameters "commands=[
+              'set -e',
+              'cd /opt/ecg-ctmt-platform',
+              'export ECR_REGISTRY=$ECR_REGISTRY',
+              'export IMAGE_TAG=$IMAGE_TAG',
+              'aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin $ECR_REGISTRY',
+              'docker compose -f infra/docker-compose.staging.yml pull',
+              'docker compose -f infra/docker-compose.staging.yml run --rm backend-migrate',
+              'docker compose -f infra/docker-compose.staging.yml up -d --remove-orphans',
+              './scripts/verify_staging_health.sh'
+            ]" \
+            --timeout-seconds 600 \
+            --output text

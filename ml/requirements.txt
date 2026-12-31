@@ -1,0 +1,22 @@
+# Dependencies for ml/datasets, ml/training, ml/synthetic_ctmt, ml/evaluation.
+# Install with: pip install -r ml/requirements.txt
+# (Separate from backend/pyproject.toml's [ml] extra, which is for the
+# backend's inference-time dependencies — this file is for offline
+# dataset prep / model training, which runs outside the API service.)
+
+pandas>=2.2.0
+requests>=2.32.0
+tqdm>=4.66.0
+wfdb>=4.1.0          # WFDB format reader, needed to load PTB-XL/CPSC2018 signals
+numpy>=1.26.0
+scipy>=1.13.0
+Pillow>=10.4.0
+
+torch>=2.3.0
+torchvision>=0.18.0
+scikit-learn>=1.5.0
+mlflow>=2.15.0
+onnx>=1.16.0
+onnxscript>=0.1.0    # required by torch.onnx.export in torch>=2.6
+onnxruntime>=1.18.0
+pytest>=8.3.0         # for ml/training/tests, ml/*/tests

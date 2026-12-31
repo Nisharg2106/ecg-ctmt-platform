@@ -1,0 +1,26 @@
+# Static production build served by unprivileged nginx. Phase 8: the app build (`npm ci && npm run build`), the nginx
+# template and its headers were verified outside Docker; the IMAGE itself has not been built yet (no Docker daemon in the
+# integration sandbox) - CI builds, scans and runs it. Build:  docker build -f Dockerfile.prod --build-arg VITE_API_BASE_URL=https://api.example.org/api/v1 .
+# Run:    docker run -e API_ORIGIN=https://api.example.org -p 8080:8080 <image>
+FROM node:20-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+# The API base URL is baked into the bundle. An empty value would silently produce a broken app (relative "" base), and a
+# missing one would fall back to the dev default http://localhost:8001/api/v1, so refuse to build without it.
+RUN test -n "$VITE_API_BASE_URL" || { echo "ERROR: --build-arg VITE_API_BASE_URL is required (e.g. https://api.example.org/api/v1)"; exit 1; }
+RUN npm run build
+# Defence in depth: the shipped bundle must not point at the development API.
+RUN ! grep -rq "localhost:8001" dist/assets
+
+FROM nginxinc/nginx-unprivileged:stable-alpine
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+ENV API_ORIGIN=http://localhost:8000
+# nginx-unprivileged already runs as uid 101; stated explicitly so the claim is verifiable from this file.
+USER 101
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1

@@ -1,0 +1,9 @@
+{
+  "schema_version": "label_policy/1",
+  "status": "DRAFT_NOT_APPROVED",
+  "approved_by": "TODO: approving clinical/data authority",
+  "approval_date": "TODO: YYYY-MM-DD",
+  "approved_label_sources": [],
+  "approved_taxonomy_versions": [],
+  "approved_outcome_time_points": []
+}

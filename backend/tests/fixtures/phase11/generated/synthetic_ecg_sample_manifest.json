@@ -1,0 +1,69 @@
+{
+  "fixture_type": "synthetic_12lead_ecg",
+  "is_synthetic": true,
+  "disclaimer": "SYNTHETIC \u2014 NOT REAL PATIENT DATA",
+  "render_config": {
+    "layout": "3x4_rhythm",
+    "paper_speed_mm_s": 25.0,
+    "voltage_gain_mm_mv": 10.0,
+    "grid_style": "pink",
+    "dpi": 150,
+    "page_width_in": 11.0,
+    "page_height_in": 8.5,
+    "include_calibration_pulse": true,
+    "calibration_amplitude_mv": 1.0,
+    "rotation_deg": 0.0,
+    "low_quality_blur_radius": 0.0,
+    "contrast_factor": 1.0,
+    "lead_line_width_px": 2,
+    "rhythm_lead": "II",
+    "patient_id_ref": "SYN-ECG-2026-0042",
+    "patient_age": 54,
+    "patient_gender": "Unspecified",
+    "institution_name": "FICTIONAL CARDIOVASCULAR RESEARCH LAB"
+  },
+  "ground_truth_meta": {
+    "duration_s": 10.0,
+    "sample_rate_hz": 500,
+    "heart_rate_bpm": 72.0,
+    "lead_count": 12,
+    "lead_names": [
+      "I",
+      "II",
+      "III",
+      "aVR",
+      "aVL",
+      "aVF",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6"
+    ],
+    "missing_leads": [],
+    "math_validation": {
+      "passed": true,
+      "atol_mv": 1e-06,
+      "max_err_einthoven_law_mv": 6.938893903907228e-18,
+      "max_err_goldberger_avr_mv": 0.0,
+      "max_err_goldberger_avl_mv": 0.0,
+      "max_err_goldberger_avf_mv": 0.0,
+      "einthoven_valid": true,
+      "avr_valid": true,
+      "avl_valid": true,
+      "avf_valid": true
+    },
+    "calibration_pulse": {
+      "enabled": true,
+      "amplitude_mv": 1.0,
+      "duration_s": 0.2,
+      "lead_start_offset_s": 0.05,
+      "sample_count": 100,
+      "is_separate_from_physiological_signal": true,
+      "description": "1.0 mV square pulse for vertical gain & timebase calibration"
+    },
+    "has_noise": false
+  },
+  "seed": 42
+}

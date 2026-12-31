@@ -1,0 +1,45 @@
+# Python virtual environments & interpreters
+.venv/
+.ml-test-venv/
+venv/
+env/
+ENV/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Coverage and test artifacts
+.coverage
+.coverage.*
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+
+# Git and IDE files
+.git/
+.gitignore
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Environment and secrets (MANDATORY: zero secrets in build context)
+.env
+.env.*
+*.local.env
+infra/backend.env
+
+# Logs and scratch data
+*.log
+scratch/
+tmp/
+dist/
+build/
+*.egg-info/

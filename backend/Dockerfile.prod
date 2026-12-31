@@ -1,0 +1,40 @@
+# Production-oriented backend image (API and Celery worker share it).
+# Phase 8 status: the Docker daemon was unavailable while this was integrated, so the IMAGE ITSELF has not been built or
+# scanned yet; CI (.github/workflows/ci.yml) builds, scans, runs and smoke-tests it. The same install procedure was
+# reproduced outside Docker (see docs/PHASE8_INTEGRATION_REPORT.md).
+#
+# ML assets are NOT baked in: pretrained weights and research code (repo ml/) are deliberately absent from the image and
+# from the Python package. Approved assets must be mounted read-only at /opt/ecg-ml (ML_ROOT), e.g.
+#   /opt/ecg-ml/checkpoints/pretrained_image_ecg_doc/model_fold0.ckpt
+# ENVIRONMENT defaults to production here (fail-closed: placeholder credentials are refused at startup); staging deployments
+# of this image must set ENVIRONMENT=staging explicitly.
+# Without them the API still starts and reports weights_available=false; clinical predictions stay disabled regardless.
+FROM python:3.11-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY pyproject.toml constraints.txt ./
+COPY app ./app
+COPY digitization ./digitization
+COPY ctmt_extraction ./ctmt_extraction
+# Dependencies are pinned by constraints.txt (the exact set that was tested and audited). Non-editable install of RUNTIME dependencies only (no [dev]/[ml] extras); compilers stay in this stage.
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir --constraint constraints.txt --prefix=/install .
+
+FROM python:3.11-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends libpq5 tesseract-ocr curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app
+COPY --from=build /install /usr/local
+WORKDIR /app
+COPY --chown=app:app alembic.ini model_registry.json ./
+COPY --chown=app:app alembic ./alembic
+COPY --chown=app:app scripts ./scripts
+RUN mkdir -p /opt/ecg-ml && chown root:root /opt/ecg-ml && chmod 755 /opt/ecg-ml
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_THREAD_LIMIT=1 ML_ROOT=/opt/ecg-ml \
+    ENVIRONMENT=production
+USER app
+EXPOSE 8000
+# Liveness only. The Celery worker reuses this image: override/disable this check there (it serves no HTTP).
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=5 CMD curl -fsS http://127.0.0.1:8000/healthz || exit 1
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]

@@ -1,0 +1,6 @@
+{
+  "name": "ecg-ctmt-browser-e2e",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@sparticuz/chromium": "^153.0.0", "puppeteer-core": "^25.18.1" }
+}

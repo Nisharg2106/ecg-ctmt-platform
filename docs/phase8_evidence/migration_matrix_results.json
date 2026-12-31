@@ -1,0 +1,107 @@
+[
+ {
+  "scenario": "S1 fresh database -> merged head",
+  "pass": true,
+  "detail": "['0007_merge_phase5_phase7b']"
+ },
+ {
+  "scenario": "S1 no ORM drift after fresh upgrade",
+  "pass": true,
+  "detail": "[]"
+ },
+ {
+  "scenario": "S2a Phase 5 tree builds its own DB (precondition)",
+  "pass": true,
+  "detail": "['0006_multimodal_findings'], has draft_report_contexts=False"
+ },
+ {
+  "scenario": "S2 Phase 5 history -> merged head (adds draft_report_contexts, keeps multimodal_findings, data preserved)",
+  "pass": true,
+  "detail": "['0007_merge_phase5_phase7b'] rows=1"
+ },
+ {
+  "scenario": "S2 no ORM drift",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "scenario": "S3a Phase 7B tree builds its own DB (precondition)",
+  "pass": true,
+  "detail": "['0006_draft_report_context'], multimodal_findings present=False, finding created_at cols=0"
+ },
+ {
+  "scenario": "S3 Phase 7B history -> merged head (adds multimodal_findings + created_at cols, data preserved)",
+  "pass": true,
+  "detail": "['0007_merge_phase5_phase7b'] rows=1 created_at cols=2"
+ },
+ {
+  "scenario": "S3 no ORM drift",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "scenario": "S4 database at 0005 -> merged head (both branches run)",
+  "pass": true,
+  "detail": "['0005_pdf_jobs_created_at_nn'] -> ['0007_merge_phase5_phase7b']"
+ },
+ {
+  "scenario": "S4 no ORM drift",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "scenario": "S5a DB at 0006_multimodal_findings -> merged head",
+  "pass": true,
+  "detail": "['0007_merge_phase5_phase7b']"
+ },
+ {
+  "scenario": "S5b DB at 0006_draft_report_context -> merged head",
+  "pass": true,
+  "detail": "['0007_merge_phase5_phase7b']"
+ },
+ {
+  "scenario": "S6 re-running upgrade head is a no-op",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "scenario": "S7a downgrade to 0006_multimodal_findings un-merges (both 0006 heads remain)",
+  "pass": true,
+  "detail": "['0006_draft_report_context', '0006_multimodal_findings']"
+ },
+ {
+  "scenario": "S7b downgrade -1 from the merge point is rejected as ambiguous (documented; explicit target required)",
+  "pass": true,
+  "detail": ".runtime.migration] Context impl PostgresqlImpl. INFO  [alembic.runtime.migration] Will assume transactional DDL. ERROR [alembic.util.messaging] Ambiguous walk "
+ },
+ {
+  "scenario": "S7c downgrade to 0005 removes both 0006 objects",
+  "pass": true,
+  "detail": "['0005_pdf_jobs_created_at_nn']"
+ },
+ {
+  "scenario": "S7d re-upgrade after downgrade",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "scenario": "S7e downgrade to base leaves no application tables",
+  "pass": true,
+  "detail": "tables left=0"
+ },
+ {
+  "scenario": "S8 schema(S2_from_p5) identical to fresh-upgrade schema",
+  "pass": true,
+  "detail": "{}"
+ },
+ {
+  "scenario": "S8 schema(S3_from_p7b) identical to fresh-upgrade schema",
+  "pass": true,
+  "detail": "{}"
+ },
+ {
+  "scenario": "S8 schema(S4_from_0005) identical to fresh-upgrade schema",
+  "pass": true,
+  "detail": "{}"
+ }
+]

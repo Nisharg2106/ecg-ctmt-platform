@@ -1,0 +1,95 @@
+{
+  "fastapi": {
+    "status": "HEALTHY",
+    "healthz_status_code": 200,
+    "healthz_response": {
+      "status": "ok"
+    },
+    "openapi_available": true,
+    "total_routes_registered": 6,
+    "fhir_routes_present": true
+  },
+  "database": {
+    "status": "HEALTHY",
+    "target_url": "postgresql+asyncpg://ecg_app:***@localhost:5435/ecg_ctmt_test",
+    "can_connect": true,
+    "pgvector_extension_installed": true,
+    "pgvector_version": "0.8.7",
+    "public_tables_found": 0
+  },
+  "redis": {
+    "status": "HEALTHY",
+    "host": "localhost",
+    "port": 6379,
+    "ping_response": true
+  },
+  "celery": {
+    "status": "HEALTHY",
+    "broker_url": "redis://localhost:6379/1",
+    "result_backend": "redis://localhost:6379/2",
+    "broker_connected": true,
+    "include_modules": [
+      "app.workers.triage_worker",
+      "app.workers.pdf_pipeline_worker",
+      "app.workers.preprocessing_worker",
+      "app.workers.ocr_worker",
+      "app.workers.digitization_worker",
+      "app.workers.inference_worker",
+      "app.workers.explainability_worker",
+      "app.workers.report_generation_worker",
+      "app.workers.health_worker"
+    ],
+    "total_tasks_registered": 18,
+    "app_pipeline_tasks_registered": 9,
+    "registered_pipeline_tasks": [
+      "digitization.digitize_document",
+      "explainability.explain_document",
+      "health.ping",
+      "inference.classify_document",
+      "ocr.ocr_document",
+      "pdf.process_job",
+      "preprocessing.preprocess_document",
+      "report_generation.generate_report",
+      "triage.triage_document"
+    ],
+    "worker_smoke_test": {
+      "executed": true,
+      "status": "PASS",
+      "result": {
+        "status": "PONG",
+        "nonce": "SMOKE_c0340f62"
+      },
+      "note": "Non-clinical ping task bounded execution with --pool=solo"
+    }
+  },
+  "minio": {
+    "status": "HEALTHY",
+    "endpoint": "http://localhost:9000",
+    "socket_open": true,
+    "http_health_live": true,
+    "disposable_object_test": {
+      "executed": true,
+      "bucket": "ecg-ctmt-uploads",
+      "test_key": "_probe_disposable_2f0041e0.txt",
+      "upload_successful": true,
+      "read_successful": true,
+      "checksum_verified": true,
+      "delete_successful": true,
+      "deletion_confirmed": true,
+      "status": "PASS"
+    },
+    "note": "MinIO server responding with full read/write/delete lifecycle verification."
+  },
+  "safety_gates": {
+    "status": "ENFORCED",
+    "clinical_predictions_enabled": false,
+    "clinical_prediction_gate_enforced": true,
+    "draft_report_statuses": [
+      "pending_review",
+      "approved",
+      "rejected",
+      "edited_and_approved"
+    ],
+    "fhir_hard_gate_models_intact": true
+  }
+}

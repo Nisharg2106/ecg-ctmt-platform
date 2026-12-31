@@ -1,0 +1,42 @@
+/home/claude/venvC/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 22%]
+............................................................... [ 41%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+..............................................                           [100%]
+=============================== warnings summary ===============================
+../../venvC/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /home/claude/venvC/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+../../venvC/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /home/claude/venvC/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_jwt_library.py::test_algorithm_confusion_is_rejected
+  /home/claude/venvC/lib/python3.11/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 40 bytes long, which is below the minimum recommended length of 64 bytes for SHA512. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/test_migration_merge.py::test_single_head_and_merge_parents
+  /home/claude/venvC/lib/python3.11/site-packages/alembic/config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_pdf_manifest_api.py::test_mixed_pdf_and_image_bundle_is_rejected
+tests/test_pdf_manifest_api.py::test_oversize_pdf_is_rejected_before_storage
+tests/test_pdf_manifest_api.py::test_too_many_pdfs_rejected_before_storage
+tests/test_pdf_manifest_api.py::test_total_size_limit_rejected_before_storage
+  /home/claude/venvC/lib/python3.11/site-packages/fastapi/routing.py:381: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    return await dependant.call(**values)
+
+tests/test_phase3_security.py::test_invalid_reference_key_is_422_not_500[   ]
+tests/test_phase3_security.py::test_invalid_reference_key_is_422_not_500[key2]
+tests/test_phase3_security.py::test_invalid_reference_key_is_422_not_500[bad\x00key]
+tests/test_phase3_security.py::test_invalid_reference_key_is_422_not_500[line\nbreak]
+  /home/claude/p8/backend/app/api/v1/uploads.py:51: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    hospital_reference_key = _clean_reference_key(hospital_reference_key)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+325 passed, 12 warnings, 9 subtests passed in 135.75s (0:02:15)
