@@ -243,3 +243,64 @@ async def test_redis_down_behavior_fail_open_and_optional_fail_closed(monkeypatc
             assert r_503.status_code == 503
     finally:
         app.dependency_overrides.clear()
+
+
+async def test_proxy_forwarded_headers_isolate_clients_and_prevent_spoofing(monkeypatch):
+    fake_redis = _FakeRedis()
+    db = _FakeDb(_make_users())
+    monkeypatch.setattr(login_throttle, "_client", lambda: fake_redis)
+    app.dependency_overrides[get_db] = lambda: db
+    try:
+        # 1. Behind trusted tls-proxy (172.24.0.8), two clients (198.51.100.10 and 198.51.100.20) are limited separately
+        async with AsyncClient(transport=ASGITransport(app=app, client=("172.24.0.8", 4000)), base_url="http://test") as ac:
+            for i in range(4):
+                r = await ac.post(
+                    "/api/v1/auth/login",
+                    headers={"X-Forwarded-For": "198.51.100.10"},
+                    data={"username": f"u1_{i}", "password": "bad"},
+                )
+                assert r.status_code == 401
+            # 5th failure from 198.51.100.10 (with spoofed left-most XFF 203.0.113.99 prepended) still locks 198.51.100.10
+            r5 = await ac.post(
+                "/api/v1/auth/login",
+                headers={"X-Forwarded-For": "203.0.113.99, 198.51.100.10"},
+                data={"username": "u1_4", "password": "bad"},
+            )
+            assert r5.status_code == 429
+            assert db.audit_entries[-1].ip_address == "198.51.100.10"
+
+            # Spoofed X-Forwarded-For with a different left-most IP cannot bypass 198.51.100.10's lockout
+            r_spoof = await ac.post(
+                "/api/v1/auth/login",
+                headers={"X-Forwarded-For": "203.0.113.77, 198.51.100.10"},
+                data={"username": "clinician1", "password": "CorrectPass!123"},
+            )
+            assert r_spoof.status_code == 429
+
+            # Second client 198.51.100.20 behind the same proxy still logs in cleanly
+            r_other = await ac.post(
+                "/api/v1/auth/login",
+                headers={"X-Forwarded-For": "198.51.100.20"},
+                data={"username": "clinician2", "password": "CorrectPass!123"},
+            )
+            assert r_other.status_code == 200
+            assert db.audit_entries[-1].ip_address == "198.51.100.20"
+
+        # 2. Untrusted direct peer (198.51.100.55) cannot spoof X-Forwarded-For
+        async with AsyncClient(transport=ASGITransport(app=app, client=("198.51.100.55", 5000)), base_url="http://test") as ac_direct:
+            for i in range(4):
+                r = await ac_direct.post(
+                    "/api/v1/auth/login",
+                    headers={"X-Forwarded-For": f"203.0.113.{i+1}"},
+                    data={"username": f"direct_{i}", "password": "bad"},
+                )
+                assert r.status_code == 401
+            r5 = await ac_direct.post(
+                "/api/v1/auth/login",
+                headers={"X-Forwarded-For": "203.0.113.99"},
+                data={"username": "direct_4", "password": "bad"},
+            )
+            assert r5.status_code == 429
+            assert db.audit_entries[-1].ip_address == "198.51.100.55"
+    finally:
+        app.dependency_overrides.clear()

@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 from dataclasses import dataclass
 
 import redis.asyncio as aioredis
 import structlog
+from fastapi import Request
 
 from app.core.config import get_settings
 
@@ -20,6 +22,72 @@ class ThrottleState:
     retry_after_seconds: int
     scope: str
     redis_available: bool = True
+
+
+def _trusted_networks() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    nets: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+    for raw in get_settings().trusted_proxy_cidrs.split(","):
+        token = raw.strip()
+        if not token:
+            continue
+        try:
+            nets.append(ipaddress.ip_network(token, strict=False))
+        except ValueError:
+            continue
+    return nets
+
+
+def _is_trusted_proxy(ip_str: str, nets: list[ipaddress.IPv4Network | ipaddress.IPv6Network]) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return False
+    return any(addr in net for net in nets)
+
+
+def extract_client_ip(request: Request) -> str:
+    """Resolve client IP, trusting forwarded headers only from configured proxy CIDRs (right-most untrusted IP)."""
+    peer = (request.client.host if request.client else "") or ""
+    peer = peer.strip()
+    if not peer:
+        return "unknown"
+    nets = _trusted_networks()
+    if not _is_trusted_proxy(peer, nets):
+        return peer
+
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        hops = [h.strip() for h in xff.split(",") if h.strip()]
+        for hop in reversed(hops):
+            try:
+                ipaddress.ip_address(hop)
+            except ValueError:
+                continue
+            if not _is_trusted_proxy(hop, nets):
+                return hop
+        # All hops were internal/trusted; prefer X-Real-IP if valid, else left-most hop
+        x_real = request.headers.get("x-real-ip", "").strip()
+        if x_real:
+            try:
+                ipaddress.ip_address(x_real)
+                return x_real
+            except ValueError:
+                pass
+        for hop in hops:
+            try:
+                ipaddress.ip_address(hop)
+                return hop
+            except ValueError:
+                continue
+
+    x_real = request.headers.get("x-real-ip", "").strip()
+    if x_real:
+        try:
+            ipaddress.ip_address(x_real)
+            return x_real
+        except ValueError:
+            pass
+    return peer
 
 
 def _account_digest(username: str) -> str:

@@ -13,6 +13,7 @@ from app.services.login_throttle import (
     account_audit_id,
     check_login_allowed,
     clear_account_failures,
+    extract_client_ip,
     record_login_failure,
 )
 
@@ -26,7 +27,7 @@ async def login(
     db: AsyncSession = Depends(get_db),
 ):
     settings = get_settings()
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = extract_client_ip(request)
     state = await check_login_allowed(client_ip, form_data.username)
     if not state.redis_available and settings.login_rate_limit_fail_closed:
         raise HTTPException(

@@ -1,8 +1,9 @@
-"""Locust load test for concurrent synthetic ECG + CTMT PDF uploads (GAP-03)."""
+"""Locust load test for concurrent synthetic ECG + CTMT PDF uploads with E2E completion tracking (GAP-03)."""
 from __future__ import annotations
 
 import os
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def _build_fixtures(environment, **kwargs):  # noqa: ARG001
 
 
 class ClinicianUploadUser(HttpUser):
-    wait_time = between(0.2, 0.8)
+    wait_time = between(0.5, 1.5)
 
     def on_start(self) -> None:
         self.client.verify = False
@@ -38,8 +39,9 @@ class ClinicianUploadUser(HttpUser):
         self.headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
 
     @task
-    def upload_synthetic_pair(self) -> None:
-        ref = f"LOAD16A-{uuid.uuid4().hex[:10]}"
+    def upload_and_wait_for_completion(self) -> None:
+        ref = f"LOAD16AR-{uuid.uuid4().hex[:10]}"
+        t0 = time.perf_counter()
         with self.client.post(
             "/api/v1/uploads",
             headers=self.headers,
@@ -56,8 +58,38 @@ class ClinicianUploadUser(HttpUser):
                 return
             upload_id = resp.json()["upload_id"]
 
-        self.client.get(
-            f"/api/v1/uploads/{upload_id}/processing-status",
-            headers=self.headers,
-            name="GET /api/v1/uploads/{id}/processing-status",
+        if os.environ.get("LOCUST_WAIT_E2E", "1") != "1":
+            self.client.get(
+                f"/api/v1/uploads/{upload_id}/processing-status",
+                headers=self.headers,
+                name="GET /api/v1/uploads/{id}/processing-status",
+            )
+            return
+
+        completed = False
+        exc: Exception | None = None
+        for _ in range(90):
+            r_st = self.client.get(
+                f"/api/v1/uploads/{upload_id}/processing-status",
+                headers=self.headers,
+                name="GET /api/v1/uploads/{id}/processing-status",
+            )
+            if r_st.status_code == 200:
+                data = r_st.json()
+                if data.get("draft_report_id") and data.get("overall_state") not in ("processing", "pending"):
+                    completed = True
+                    break
+                if data.get("overall_state") in ("failed", "no_reviewable_content"):
+                    exc = RuntimeError(f"upload ended in {data.get('overall_state')}")
+                    break
+            time.sleep(1.0)
+        if not completed and exc is None:
+            exc = TimeoutError(f"upload {upload_id} did not complete within 90s")
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        events.request.fire(
+            request_type="E2E",
+            name="upload_to_draft_completed",
+            response_time=elapsed_ms,
+            response_length=0,
+            exception=exc,
         )
