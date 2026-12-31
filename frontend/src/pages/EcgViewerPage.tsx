@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   fetchEcgScenarios,
   fetchSyntheticEcg,
@@ -22,8 +22,8 @@ export default function EcgViewerPage() {
     fetchEcgScenarios()
       .then((scs) => {
         setScenarios(scs);
-        if (scs.length > 0 && !scs.some((s) => s.id === selectedScenario)) {
-          setSelectedScenario(scs[0].id);
+        if (scs.length > 0) {
+          setSelectedScenario((prev) => (scs.some((s) => s.id === prev) ? prev : scs[0].id));
         }
       })
       .catch((err) => {
@@ -32,7 +32,7 @@ export default function EcgViewerPage() {
   }, []);
 
   // Fetch ECG signal when scenario, duration, or normalizer changes
-  const loadEcgSignal = () => {
+  const loadEcgSignal = useCallback(() => {
     setLoading(true);
     setError(null);
     fetchSyntheticEcg({
@@ -51,11 +51,11 @@ export default function EcgViewerPage() {
         setError(err.message || "Failed to generate ECG signal");
         setLoading(false);
       });
-  };
+  }, [selectedScenario, duration, normalizerMode]);
 
   useEffect(() => {
     loadEcgSignal();
-  }, [selectedScenario, duration, normalizerMode]);
+  }, [loadEcgSignal]);
 
   const activeScenarioInfo = scenarios.find((s) => s.id === selectedScenario);
 

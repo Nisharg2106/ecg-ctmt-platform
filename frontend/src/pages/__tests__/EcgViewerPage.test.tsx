@@ -102,6 +102,8 @@ describe("EcgViewerPage Component", () => {
     expect(
       screen.getByText(/SYNTHETIC RESEARCH DATA — NOT CLINICAL EVIDENCE/i)
     ).toBeInTheDocument();
+
+    expect(await screen.findByText(/3x4 \+ Rhythm Strip/i)).toBeInTheDocument();
   });
 
   it("renders scenario controls and normalizer selectors", async () => {
@@ -114,6 +116,7 @@ describe("EcgViewerPage Component", () => {
     expect(screen.getByLabelText(/Rhythm Scenario:/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Duration:/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Normalizer:/i)).toBeInTheDocument();
+    expect(await screen.findByText(/3x4 \+ Rhythm Strip/i)).toBeInTheDocument();
   });
 
   it("loads and displays ECG waveform viewer and lead metrics", async () => {

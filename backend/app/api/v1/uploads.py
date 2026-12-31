@@ -30,7 +30,7 @@ def _clean_reference_key(raw: str) -> str:
     key = raw.strip()
     if not key or len(key) > 128 or any(ord(c) < 32 or ord(c) == 127 for c in key):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="hospital_reference_key must be 1-128 printable characters",
         )
     return key
@@ -53,7 +53,7 @@ async def create_upload(
     kinds = [await sniff_is_pdf(f) for f in files]
     if not files or not all(kinds):
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Only PDF files are accepted on this upload route.",
         )
 
@@ -66,7 +66,7 @@ async def create_upload(
             data_origin=data_origin,
         )
     except UploadRejected as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
     await write_audit_log(
         db,
         actor_id=user.id,

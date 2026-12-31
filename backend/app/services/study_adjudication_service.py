@@ -55,7 +55,7 @@ def compute_patient_group_token(hospital_reference_key: str) -> str:
     norm = hospital_reference_key.strip().upper()
     if not norm:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="hospital_reference_key is required to compute patient_group_token",
         )
     return hmac.new(_resolve_hmac_key(), norm.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -91,7 +91,7 @@ async def _validate_real_clinical_upload(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Upload {upload_id} not found")
     if upload.data_origin != DataOrigin.real_clinical.value:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Upload {upload_id} has data_origin={upload.data_origin!r}; only 'real_clinical' is permitted",
         )
     existing_active = (
@@ -119,7 +119,7 @@ async def create_study_visit(
 ) -> tuple[StudyVisit, list[StudyVisitUpload]]:
     if not payload.uploads and not payload.hospital_reference_key:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Either hospital_reference_key or at least one upload is required",
         )
 
@@ -132,7 +132,7 @@ async def create_study_visit(
     for item in payload.uploads:
         if item.upload_id in seen_upload_ids:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Duplicate upload_id {item.upload_id} in request",
             )
         seen_upload_ids.add(item.upload_id)
@@ -142,7 +142,7 @@ async def create_study_visit(
 
     if len(tokens) != 1:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="All linked uploads must belong to the same patient reference key",
         )
 
@@ -319,12 +319,12 @@ async def submit_blinded_adjudication(
     """Record an independent blinded clinician review and advance dual-review/consensus state."""
     if payload.review_status == "submitted" and payload.proposed_outcome is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="proposed_outcome is required when review_status is 'submitted'",
         )
     if payload.review_status == "insufficient_evidence" and payload.proposed_outcome is not None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="proposed_outcome must be null when review_status is 'insufficient_evidence'",
         )
 
@@ -333,7 +333,7 @@ async def submit_blinded_adjudication(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Archived study visit cannot be adjudicated")
     if visit.data_origin != DataOrigin.real_clinical.value:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Only real_clinical study visits may be adjudicated",
         )
     if visit.earliest_eligible_prediction_time is None:
@@ -555,7 +555,7 @@ async def link_upload_to_visit(
         )
     if visit.data_origin != DataOrigin.real_clinical.value:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Only real_clinical study visits may be linked",
         )
 
@@ -563,7 +563,7 @@ async def link_upload_to_visit(
     up_token = compute_patient_group_token(up.hospital_reference_key)
     if up_token != visit.patient_group_token:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Upload patient_group_token does not match study visit",
         )
 
@@ -682,7 +682,7 @@ async def lock_visit_cutoff(
     )
     if not active_links:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Cannot lock prediction cutoff without at least one active linked upload",
         )
 
@@ -691,13 +691,13 @@ async def lock_visit_cutoff(
     cutoff = _ensure_utc(payload.earliest_eligible_prediction_time) if payload.earliest_eligible_prediction_time else ver_at
     if cutoff < ver_at:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="earliest_eligible_prediction_time cannot precede verification_completed_at",
         )
     latest_link = max(_ensure_utc(lk.linked_at) for lk in active_links)
     if cutoff < latest_link:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="earliest_eligible_prediction_time cannot precede active upload linkage timestamps",
         )
 
@@ -875,12 +875,12 @@ async def submit_blinded_adjudication(
     """Record an independent blinded clinician review and advance dual-review/consensus state."""
     if payload.review_status == "submitted" and payload.proposed_outcome is None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="proposed_outcome is required when review_status is 'submitted'",
         )
     if payload.review_status == "insufficient_evidence" and payload.proposed_outcome is not None:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="proposed_outcome must be null when review_status is 'insufficient_evidence'",
         )
 
@@ -889,7 +889,7 @@ async def submit_blinded_adjudication(
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Archived study visit cannot be adjudicated")
     if visit.data_origin != DataOrigin.real_clinical.value:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Only real_clinical study visits may be adjudicated",
         )
     if visit.earliest_eligible_prediction_time is None:
