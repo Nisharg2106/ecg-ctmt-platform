@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256")
     access_token_expire_minutes: int = Field(default=30)
     refresh_token_expire_minutes: int = Field(default=60 * 24 * 7)
+    login_rate_limit_max_attempts: int = Field(default=5, ge=1)
+    login_rate_limit_window_seconds: int = Field(default=900, ge=1)
+    login_rate_limit_fail_closed: bool = Field(default=False)
     # Explicit HMAC key for patient_group_token; must be set in staging/production (never hardcoded outside dev).
     patient_token_hmac_key: str | None = Field(default=None)
 
