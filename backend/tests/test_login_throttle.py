@@ -249,10 +249,12 @@ async def test_proxy_forwarded_headers_isolate_clients_and_prevent_spoofing(monk
     fake_redis = _FakeRedis()
     db = _FakeDb(_make_users())
     monkeypatch.setattr(login_throttle, "_client", lambda: fake_redis)
+    # Trust ONLY the explicit tls-proxy address (172.28.240.10/32), NOT broad private ranges
+    monkeypatch.setattr(get_settings(), "trusted_proxy_cidrs", "127.0.0.1/32,::1/128,172.28.240.10/32")
     app.dependency_overrides[get_db] = lambda: db
     try:
-        # 1. Behind trusted tls-proxy (172.24.0.8), two clients (198.51.100.10 and 198.51.100.20) are limited separately
-        async with AsyncClient(transport=ASGITransport(app=app, client=("172.24.0.8", 4000)), base_url="http://test") as ac:
+        # 1. Behind trusted tls-proxy (172.28.240.10), two clients (198.51.100.10 and 198.51.100.20) are limited separately
+        async with AsyncClient(transport=ASGITransport(app=app, client=("172.28.240.10", 4000)), base_url="http://test") as ac:
             for i in range(4):
                 r = await ac.post(
                     "/api/v1/auth/login",
@@ -286,21 +288,21 @@ async def test_proxy_forwarded_headers_isolate_clients_and_prevent_spoofing(monk
             assert r_other.status_code == 200
             assert db.audit_entries[-1].ip_address == "198.51.100.20"
 
-        # 2. Untrusted direct peer (198.51.100.55) cannot spoof X-Forwarded-For
-        async with AsyncClient(transport=ASGITransport(app=app, client=("198.51.100.55", 5000)), base_url="http://test") as ac_direct:
+        # 2. Direct private-network client (192.168.1.50) cannot spoof X-Forwarded-For (not a trusted proxy)
+        async with AsyncClient(transport=ASGITransport(app=app, client=("192.168.1.50", 5000)), base_url="http://test") as ac_priv:
             for i in range(4):
-                r = await ac_direct.post(
+                r = await ac_priv.post(
                     "/api/v1/auth/login",
                     headers={"X-Forwarded-For": f"203.0.113.{i+1}"},
-                    data={"username": f"direct_{i}", "password": "bad"},
+                    data={"username": f"priv_{i}", "password": "bad"},
                 )
                 assert r.status_code == 401
-            r5 = await ac_direct.post(
+            r5 = await ac_priv.post(
                 "/api/v1/auth/login",
                 headers={"X-Forwarded-For": "203.0.113.99"},
-                data={"username": "direct_4", "password": "bad"},
+                data={"username": "priv_4", "password": "bad"},
             )
             assert r5.status_code == 429
-            assert db.audit_entries[-1].ip_address == "198.51.100.55"
+            assert db.audit_entries[-1].ip_address == "192.168.1.50"
     finally:
         app.dependency_overrides.clear()

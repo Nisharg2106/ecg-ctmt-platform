@@ -85,7 +85,7 @@ class Settings(BaseSettings):
     login_rate_limit_max_attempts: int = Field(default=5, ge=1)
     login_rate_limit_window_seconds: int = Field(default=900, ge=1)
     login_rate_limit_fail_closed: bool = Field(default=False)
-    trusted_proxy_cidrs: str = Field(default="127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16")
+    trusted_proxy_cidrs: str = Field(default="127.0.0.1/32,::1/128")
     # Explicit HMAC key for patient_group_token; must be set in staging/production (never hardcoded outside dev).
     patient_token_hmac_key: str | None = Field(default=None)
 

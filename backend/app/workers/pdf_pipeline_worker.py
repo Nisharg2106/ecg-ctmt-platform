@@ -287,10 +287,67 @@ def _dispatch_downstream(doc_ids: list[str]) -> None:
             logger.error("pdf.downstream_enqueue_failed", document_id=doc_id, error_type=type(exc).__name__)
 
 
+def _stage_d_enqueued_key(task_id: str) -> str:
+    return f"stage_d:enqueued:{task_id}"
+
+
+def _mark_stage_d_enqueued_sync(task_id: str, ttl_seconds: int = 300) -> None:
+    try:
+        import redis
+
+        client = redis.from_url(str(get_settings().redis_url), socket_connect_timeout=1.0, socket_timeout=1.0)
+        try:
+            client.set(_stage_d_enqueued_key(task_id), "1", ex=ttl_seconds)
+        finally:
+            client.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+async def _is_stage_d_enqueued_async(task_id: str) -> bool:
+    try:
+        import redis.asyncio as aioredis
+
+        client = aioredis.from_url(str(get_settings().redis_url), socket_connect_timeout=1.0, socket_timeout=1.0)
+        try:
+            return bool(await client.exists(_stage_d_enqueued_key(task_id)))
+        finally:
+            await client.aclose()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+async def _mark_stage_d_enqueued_async(task_id: str, ttl_seconds: int = 300) -> None:
+    try:
+        import redis.asyncio as aioredis
+
+        client = aioredis.from_url(str(get_settings().redis_url), socket_connect_timeout=1.0, socket_timeout=1.0)
+        try:
+            await client.set(_stage_d_enqueued_key(task_id), "1", ex=ttl_seconds)
+        finally:
+            await client.aclose()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _clear_stage_d_enqueued_sync(task_id: str) -> None:
+    try:
+        import redis
+
+        client = redis.from_url(str(get_settings().redis_url), socket_connect_timeout=1.0, socket_timeout=1.0)
+        try:
+            client.delete(_stage_d_enqueued_key(task_id))
+        finally:
+            client.close()
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def _dispatch_stage_d_tasks(task_ids: list[str]) -> None:
     for tid in task_ids:
         try:
             extract_stage_d_task.delay(tid)
+            _mark_stage_d_enqueued_sync(tid)
         except Exception as exc:  # broker outage: task stays 'pending' in PostgreSQL for recovery
             logger.error("pdf.stage_d_enqueue_failed", task_id=tid, error_type=type(exc).__name__)
 
@@ -403,12 +460,16 @@ async def recover_pending_stage_d_tasks(
         dispatched: list[uuid.UUID] = []
         now = _now()
         for t in tasks:
+            tid_str = str(t.id)
+            if await _is_stage_d_enqueued_async(tid_str):
+                continue
             try:
-                extract_stage_d_task.delay(str(t.id))
+                extract_stage_d_task.delay(tid_str)
+                await _mark_stage_d_enqueued_async(tid_str)
                 t.updated_at = now
                 dispatched.append(t.id)
             except Exception as exc:
-                logger.error("pdf.stage_d_recovery_enqueue_failed", task_id=str(t.id), error_type=type(exc).__name__)
+                logger.error("pdf.stage_d_recovery_enqueue_failed", task_id=tid_str, error_type=type(exc).__name__)
         await db.commit()
         return dispatched
 
@@ -423,7 +484,7 @@ async def recover_pending_stage_d_tasks(
 def recover_pending_stage_d_task() -> int:
     async def _sweep() -> int:
         async with AsyncSessionLocal() as db:
-            ids = await recover_pending_stage_d_tasks(db, older_than_seconds=30, enqueue_only=True)
+            ids = await recover_pending_stage_d_tasks(db, older_than_seconds=300, enqueue_only=True)
             return len(ids)
 
     return run_async(_sweep())
@@ -431,6 +492,7 @@ def recover_pending_stage_d_task() -> int:
 
 @celery_app.task(name="pdf.extract_stage_d", bind=True, max_retries=3)
 def extract_stage_d_task(self, task_id: str) -> None:
+    _clear_stage_d_enqueued_sync(task_id)
     async def _run_task() -> uuid.UUID | None:
         async with AsyncSessionLocal() as db:
             tid = uuid.UUID(task_id)
