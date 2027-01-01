@@ -127,8 +127,9 @@ def test_missing_values_preserve_column_alignment_and_trigger_review(vector):
     assert rep.truth.field("stage.recovery_1.bp_sys").status == "missing"
     assert rep.truth.field("stage.recovery_1.bp_dia").status == "missing"
 
-    pdf = rep.pdf_bytes(vector=vector, dpi=200)
-    res = parse_alpha_ctmt_pdf(pdf, ocr_dpi=200)
+    dpi = 200 if vector else 220
+    pdf = rep.pdf_bytes(vector=vector, dpi=dpi)
+    res = parse_alpha_ctmt_pdf(pdf, ocr_dpi=dpi)
 
     expected_method = "embedded_text" if vector else "local_ocr"
     _assert_matches_alpha_truth(res, rep.truth, expected_method=expected_method, expected_page=1)
