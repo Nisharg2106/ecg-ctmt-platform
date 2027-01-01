@@ -87,6 +87,15 @@ def class_fields(tree: ast.Module) -> dict[str, set[str]]:
     return out
 
 
+def imported_modules(tree: ast.Module) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and n.module and n.level == 0:
+            for a in n.names:
+                out[a.asname or a.name] = n.module
+    return out
+
+
 def main() -> int:
     files = [f for d in SCAN for f in (ROOT / d).rglob("*.py")]
     trees = {f: ast.parse(f.read_text(), filename=str(f)) for f in files}
@@ -94,12 +103,15 @@ def main() -> int:
     for f, t in trees.items():
         if "models" in f.parts or "schemas" in f.parts:
             fields.update(class_fields(t))
+    ctmt_schema = ROOT / "ctmt_extraction" / "schema.py"
+    ctmt_fields = class_fields(ast.parse(ctmt_schema.read_text(), filename=str(ctmt_schema))) if ctmt_schema.is_file() else {}
     problems: list[str] = []
 
     for f, tree in trees.items():
         rel = f.relative_to(ROOT)
         bound = bound_names(tree)
         local_classes = class_fields(tree)
+        imp_mods = imported_modules(tree)
         for n in ast.walk(tree):
             if isinstance(n, ast.ImportFrom) and n.module and n.module.split(".")[0] == "app" and n.level == 0:
                 mf = module_file(n.module)
@@ -120,7 +132,11 @@ def main() -> int:
                     problems.append(f"{rel}:{n.lineno} name '{n.id}' is never defined or imported")
             elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
                 cls = n.func.id
-                known = local_classes.get(cls) or fields.get(cls)
+                src_mod = imp_mods.get(cls, "")
+                if src_mod.startswith("ctmt_extraction") and cls in ctmt_fields:
+                    known = ctmt_fields[cls]
+                else:
+                    known = local_classes.get(cls) or fields.get(cls)
                 if known and cls[0].isupper():
                     for kw in n.keywords:
                         if kw.arg and kw.arg not in known:

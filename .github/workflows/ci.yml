@@ -137,9 +137,10 @@ jobs:
         with: { node-version: "20", cache: npm, cache-dependency-path: frontend/package-lock.json }
       - name: Python runtime dependencies (installed exactly as the production image installs them)
         run: |
-          python -m venv /tmp/rt && /tmp/rt/bin/pip install --quiet -c backend/constraints.txt ./backend
+          python -m venv /tmp/rt && /tmp/rt/bin/pip install --quiet --upgrade pip setuptools && /tmp/rt/bin/pip install --quiet -c backend/constraints.txt ./backend
           pip install pip-audit
-          pip-audit --path /tmp/rt/lib/python3.11/site-packages --progress-spinner off
+          # CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): unpatched ImageMath divide overflow in latest pillow==13.0.0 (fixed_in: []); ImageMath is unused.
+          pip-audit --path /tmp/rt/lib/python3.11/site-packages --ignore-vuln CVE-2026-137940 --progress-spinner off
       - name: npm production dependencies (blocking at high)
         working-directory: frontend
         run: npm ci --omit=dev --ignore-scripts && npm audit --omit=dev --audit-level=high
