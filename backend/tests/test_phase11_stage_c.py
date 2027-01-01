@@ -121,7 +121,7 @@ def test_alpha_raster_local_ocr_full_extraction():
 @pytest.mark.parametrize("vector", [True, False])
 def test_missing_values_preserve_column_alignment_and_trigger_review(vector):
     # Note: generator takes stage-level keys without "stage." prefix; truth uses "stage.<phase>.<col>"
-    rep = c.make_report(style="alpha", seed=5, missing=("peak_bp", "stage_2.mets", "recovery_1.bp"))
+    rep = c.make_report(style="alpha", seed=11, phi_like_lines=True, missing=("peak_bp", "stage_2.mets", "recovery_1.bp"))
     assert rep.truth.field("peak_bp").status == "missing"
     assert rep.truth.field("stage.stage_2.mets").status == "missing"
     assert rep.truth.field("stage.recovery_1.bp_sys").status == "missing"

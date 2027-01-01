@@ -15,6 +15,7 @@ import io
 import json
 import sys
 import tempfile
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -67,18 +68,22 @@ def _load_font(size: int) -> ImageFont.ImageFont:
     return ImageFont.load_default(size=size)
 
 
+def _sample_ecg_paths(tmp_path: Path) -> tuple[Path, Path]:
+    if SAMPLE_ECG_PDF.is_file() and SAMPLE_ECG_GT.is_file():
+        return SAMPLE_ECG_PDF, SAMPLE_ECG_GT
+    fx = generate_synthetic_ecg_fixture(EcgRenderConfig(layout="3x4_rhythm", dpi=150), seed=42)
+    pdf_path = tmp_path / "synthetic_ecg_sample.pdf"
+    gt_path = tmp_path / "synthetic_ecg_sample_ground_truth.json"
+    pdf_path.write_bytes(fx.pdf_bytes)
+    gt_path.write_text(json.dumps(asdict(fx.ground_truth)))
+    return pdf_path, gt_path
+
+
 class TestSourceIntegrityBlankAndMalformedInputs:
     """Verify non-destructive loading, blank pages, corrupt inputs, and SHA-256 integrity."""
 
     def test_pristine_source_pdf_unmodified(self, tmp_path):
-        pdf_path = SAMPLE_ECG_PDF
-        gt_path = SAMPLE_ECG_GT
-        if not pdf_path.is_file() or not gt_path.is_file():
-            fx = generate_synthetic_ecg_fixture(EcgRenderConfig(layout="3x4_rhythm", dpi=150), seed=42)
-            pdf_path = tmp_path / "synthetic_ecg_sample.pdf"
-            gt_path = tmp_path / "synthetic_ecg_sample_ground_truth.json"
-            pdf_path.write_bytes(fx.pdf_bytes)
-            gt_path.write_text(json.dumps(fx.ground_truth))
+        pdf_path, gt_path = _sample_ecg_paths(tmp_path)
         hash_before = compute_sha256(pdf_path)
 
         res = digitize_ecg_pdf(
@@ -387,10 +392,11 @@ class TestStrictPerLeadAcceptanceAndFailureTransparency:
             assert m.acceptance_status == "PASSED"
             assert m.meets_criteria is True
 
-    def test_150dpi_sample_transparent_per_lead_and_avl_below_threshold(self):
+    def test_150dpi_sample_transparent_per_lead_and_avl_below_threshold(self, tmp_path):
+        pdf_path, gt_path = _sample_ecg_paths(tmp_path)
         res = digitize_ecg_pdf(
-            SAMPLE_ECG_PDF,
-            ground_truth_json_path=SAMPLE_ECG_GT,
+            pdf_path,
+            ground_truth_json_path=gt_path,
         )
         assert res.layout == LayoutType.LAYOUT_3X4_RHYTHM
         assert res.calibration.state == CalibrationState.DETECTED
@@ -584,10 +590,11 @@ class TestNoiseMissingContrastIlluminationAndOutputs:
         assert res.validation is not None
         assert res.validation["I"].pearson_r >= 0.90
 
-    def test_output_serialization_json_and_npz_loadable(self):
+    def test_output_serialization_json_and_npz_loadable(self, tmp_path):
+        pdf_path, gt_path = _sample_ecg_paths(tmp_path)
         res = digitize_ecg_pdf(
-            SAMPLE_ECG_PDF,
-            ground_truth_json_path=SAMPLE_ECG_GT,
+            pdf_path,
+            ground_truth_json_path=gt_path,
         )
         with tempfile.TemporaryDirectory() as tmpdir:
             paths = save_digitization_outputs(res, tmpdir, base_name="test_ecg_out")
