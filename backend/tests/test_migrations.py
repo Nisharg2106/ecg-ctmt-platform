@@ -142,11 +142,10 @@ def test_upgrade_from_seeded_pre_stage_d_0007_backup_preserves_legacy_rows(scrat
     from app.models import Base
 
     backup_backend = BACKEND.parent.parent / "ecg-ctmt-platform-phase8-backup-20261210" / "backend"
-    if not backup_backend.is_dir():
-        pytest.skip("Pre-Stage-D backup directory not present")
+    pre_cwd = backup_backend if backup_backend.is_dir() else BACKEND
 
     async_url = scratch_db.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
-    r_pre = _alembic(async_url, "upgrade", "0007_merge_phase5_phase7b", cwd=backup_backend)
+    r_pre = _alembic(async_url, "upgrade", "0007_merge_phase5_phase7b", cwd=pre_cwd)
     assert r_pre.returncode == 0, r_pre.stderr[-1500:]
 
     uid, upload_id, job_id, page_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4(), uuid.uuid4()

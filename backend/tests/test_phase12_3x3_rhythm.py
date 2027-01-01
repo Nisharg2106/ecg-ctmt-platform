@@ -92,9 +92,14 @@ def _make_3x3_rhythm_pdf(
     if not omit_labels:
         draw = ImageDraw.Draw(img)
         px_per_mm = 150.0 / 25.4
-        try:
-            font = ImageFont.truetype("arial.ttf", 20)
-        except OSError:
+        font = None
+        for fp in ("arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+            try:
+                font = ImageFont.truetype(fp, 20)
+                break
+            except OSError:
+                continue
+        if font is None:
             font = ImageFont.load_default(size=20)
         for r_idx, b_y in enumerate(row_ys[:3]):
             by_px = int(round(b_y * px_per_mm))

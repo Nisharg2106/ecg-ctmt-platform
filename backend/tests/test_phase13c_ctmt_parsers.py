@@ -70,10 +70,15 @@ def _render_text_image(lines: list[str], *, pink_grid: bool = False, rotate_cw: 
             draw.line([(x, 0), (x, h)], fill=(245, 175, 190), width=1)
         for y in range(0, h, 20):
             draw.line([(0, y), (w, y)], fill=(245, 175, 190), width=1)
-    try:
-        font = ImageFont.truetype("arial.ttf", 24)
-    except OSError:
-        font = ImageFont.load_default()
+    font = None
+    for fp in ("arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+        try:
+            font = ImageFont.truetype(fp, 24)
+            break
+        except OSError:
+            continue
+    if font is None:
+        font = ImageFont.load_default(size=24)
     y = 40
     for ln in lines:
         draw.text((40, y), ln, fill=(15, 15, 15), font=font)

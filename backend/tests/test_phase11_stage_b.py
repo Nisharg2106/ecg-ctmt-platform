@@ -53,27 +53,40 @@ def _pil_to_pdf_bytes(img: Image.Image, dpi: int = 150) -> bytes:
 
 
 def _load_font(size: int) -> ImageFont.ImageFont:
-    for p in ("arial.ttf", "DejaVuSans.ttf", "C:\\Windows\\Fonts\\arial.ttf"):
+    for p in (
+        "arial.ttf",
+        "DejaVuSans.ttf",
+        "C:\\Windows\\Fonts\\arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    ):
         try:
             return ImageFont.truetype(p, size)
         except (OSError, IOError):
             continue
-    return ImageFont.load_default()
+    return ImageFont.load_default(size=size)
 
 
 class TestSourceIntegrityBlankAndMalformedInputs:
     """Verify non-destructive loading, blank pages, corrupt inputs, and SHA-256 integrity."""
 
-    def test_pristine_source_pdf_unmodified(self):
-        assert SAMPLE_ECG_PDF.is_file(), "Reference Stage A ECG PDF missing"
-        hash_before = compute_sha256(SAMPLE_ECG_PDF)
+    def test_pristine_source_pdf_unmodified(self, tmp_path):
+        pdf_path = SAMPLE_ECG_PDF
+        gt_path = SAMPLE_ECG_GT
+        if not pdf_path.is_file() or not gt_path.is_file():
+            fx = generate_synthetic_ecg_fixture(EcgRenderConfig(layout="3x4_rhythm", dpi=150), seed=42)
+            pdf_path = tmp_path / "synthetic_ecg_sample.pdf"
+            gt_path = tmp_path / "synthetic_ecg_sample_ground_truth.json"
+            pdf_path.write_bytes(fx.pdf_bytes)
+            gt_path.write_text(json.dumps(fx.ground_truth))
+        hash_before = compute_sha256(pdf_path)
 
         res = digitize_ecg_pdf(
-            SAMPLE_ECG_PDF,
-            ground_truth_json_path=SAMPLE_ECG_GT,
+            pdf_path,
+            ground_truth_json_path=gt_path,
         )
 
-        hash_after = compute_sha256(SAMPLE_ECG_PDF)
+        hash_after = compute_sha256(pdf_path)
         assert hash_before == hash_after
         assert res.source_sha256 == hash_before
         assert res.errors == []
@@ -100,9 +113,13 @@ class TestSourceIntegrityBlankAndMalformedInputs:
         assert len(res.errors) > 0
 
     def test_non_ecg_ctmt_pdf_rejected_safely(self):
-        if not SAMPLE_CTMT_PDF.is_file():
-            pytest.skip("CTMT reference fixture not present")
-        res = digitize_ecg_pdf(SAMPLE_CTMT_PDF)
+        if SAMPLE_CTMT_PDF.is_file():
+            res = digitize_ecg_pdf(SAMPLE_CTMT_PDF)
+        else:
+            from tests.fixtures.phase11.ctmt_generator import generate_synthetic_ctmt_fixture
+
+            ctmt_fx = generate_synthetic_ctmt_fixture(seed=7)
+            res = digitize_ecg_pdf(ctmt_fx.pdf_bytes)
         assert res.layout == LayoutType.UNKNOWN
         assert not res.calibration.is_calibrated
         assert res.leads == {}

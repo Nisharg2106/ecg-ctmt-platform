@@ -86,9 +86,14 @@ def _make_6x2_pdf(
     img = sr.render_raster(scene, dpi=150)
     draw = ImageDraw.Draw(img)
     px_per_mm = 150.0 / 25.4
-    try:
-        font = ImageFont.truetype("arial.ttf", 19)
-    except OSError:
+    font = None
+    for fp in ("arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+        try:
+            font = ImageFont.truetype(fp, 19)
+            break
+        except OSError:
+            continue
+    if font is None:
         font = ImageFont.load_default(size=19)
     for r_idx, b_y in enumerate(row_ys):
         by_px = int(round(b_y * px_per_mm))

@@ -47,8 +47,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip, cache-dependency-path: backend/pyproject.toml }
-      - name: System packages (OCR + Postgres client)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr postgresql-client
+      - name: System packages (OCR + Postgres client + fonts for synthetic PDF/image tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr postgresql-client fonts-dejavu-core fonts-liberation
       - name: Install (dev extras + wheel-build tooling for the packaging tests)
         run: pip install -c constraints.txt -e ".[dev]" pyyaml pillow build wheel setuptools bandit
       - name: Static checks
@@ -68,9 +68,10 @@ jobs:
           test "$(echo "$heads" | grep -c '(head)')" = "1"
           echo "$heads" | grep -q 0015_stage_c_source_region
       - name: Full backend suite (unit, ML-contract, PDF pipeline, DB-backed API/workflow/RBAC/hard gate, packaging, migrations)
-        run: python -m pytest -q -rs --maxfail=20 | tee ../pytest-full.txt
+        run: set -o pipefail && python -m pytest -q -rs --maxfail=20 | tee ../pytest-full.txt
       - name: Packaging + migration tests must RUN (a skipped test is not a pass)
         run: |
+          set -o pipefail
           python -m pytest tests/test_packaging.py tests/test_migrations.py tests/test_migration_merge.py -q -rs | tee ../pytest-critical.txt
           ! grep -Eqi "[0-9]+ skipped" ../pytest-critical.txt
       - name: Migration round-trip on an empty database (up, down to base, up) using the application's alembic env
