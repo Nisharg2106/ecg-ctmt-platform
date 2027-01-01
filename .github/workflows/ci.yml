@@ -66,7 +66,7 @@ jobs:
           heads="$(DATABASE_URL=postgresql+asyncpg://x:y@localhost/z alembic heads)"
           echo "$heads"
           test "$(echo "$heads" | grep -c '(head)')" = "1"
-          echo "$heads" | grep -q 0007_merge_phase5_phase7b
+          echo "$heads" | grep -q 0015_stage_c_source_region
       - name: Full backend suite (unit, ML-contract, PDF pipeline, DB-backed API/workflow/RBAC/hard gate, packaging, migrations)
         run: python -m pytest -q -rs --maxfail=20 | tee ../pytest-full.txt
       - name: Packaging + migration tests must RUN (a skipped test is not a pass)
@@ -81,7 +81,7 @@ jobs:
           alembic upgrade head
           alembic downgrade base
           alembic upgrade head
-          alembic current | grep -q 0007_merge_phase5_phase7b
+          alembic current | grep -q 0015_stage_c_source_region
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: backend-reports, path: "readiness.json\npytest-full.txt\npytest-critical.txt" }
@@ -163,6 +163,7 @@ jobs:
           {
             echo "PT_DB_PASSWORD=$(openssl rand -hex 16)"
             echo "PT_JWT_SECRET=$(openssl rand -base64 48 | tr -d '/+=\n')"
+            echo "PT_HMAC_KEY=$(openssl rand -hex 32)"
             echo "PT_S3_ACCESS=AK$(openssl rand -hex 8)"
             echo "PT_S3_SECRET=$(openssl rand -hex 20)"
           } >> "$GITHUB_ENV"
@@ -172,7 +173,7 @@ jobs:
       - name: Build production images
         run: |
           docker build -f backend/Dockerfile.prod -t ecg-backend:ci backend
-          docker build -f frontend/Dockerfile.prod -t ecg-frontend:ci --build-arg VITE_API_BASE_URL=http://localhost:8000/api/v1 frontend
+          docker build -f frontend/Dockerfile.prod -t ecg-frontend:ci --build-arg VITE_API_BASE_URL=https://localhost:8443/api/v1 frontend
       - name: Frontend image refuses to build without an API base URL
         run: "! docker build -f frontend/Dockerfile.prod -t ecg-frontend:nourl frontend"
       - name: Scan images (HIGH/CRITICAL with a fix available) and Dockerfiles
@@ -214,11 +215,11 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/docs)" = "404"
           curl -sI http://localhost:8000/api/v1/auth/me | grep -qi '^x-content-type-options: nosniff'
           $COMPOSE exec -T celery-worker celery -A app.core.celery_app inspect registered | grep -q upload_finalizer
-          $COMPOSE exec -T backend-api alembic current | grep -q 0007_merge_phase5_phase7b
+          $COMPOSE exec -T backend-api alembic current | grep -q 0015_stage_c_source_region
       - name: Frontend runtime - SPA, CSP and security headers, deep links, non-root
         run: |
           curl -fsS -D /tmp/fe.txt -o /dev/null http://localhost:8080/
-          grep -qi '^content-security-policy:.*connect-src .self. http://localhost:8000' /tmp/fe.txt
+          grep -qi '^content-security-policy:.*connect-src .self. https://localhost:8443' /tmp/fe.txt
           grep -qi '^x-content-type-options: nosniff' /tmp/fe.txt && grep -qi '^x-frame-options' /tmp/fe.txt
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/uploads/some-id)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/assets/missing.js)" = "404"
@@ -240,7 +241,7 @@ jobs:
       - name: Browser E2E of the production bundle (login, upload, 3 cards, demo, review, approval, CSP violations = 0)
         env:
           E2E_BASE_URL: https://localhost:8443
-          E2E_API_ORIGIN: http://localhost:8000
+          E2E_API_ORIGIN: https://localhost:8443
           E2E_USER: clin@example.org
           E2E_OUT: /tmp/e2e
         run: |

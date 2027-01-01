@@ -291,7 +291,7 @@ def _stage_d_enqueued_key(task_id: str) -> str:
     return f"stage_d:enqueued:{task_id}"
 
 
-def _mark_stage_d_enqueued_sync(task_id: str, ttl_seconds: int = 300) -> None:
+def _mark_stage_d_enqueued_sync(task_id: str, ttl_seconds: int = 240) -> None:
     try:
         import redis
 
@@ -317,7 +317,91 @@ async def _is_stage_d_enqueued_async(task_id: str) -> bool:
         return False
 
 
-async def _mark_stage_d_enqueued_async(task_id: str, ttl_seconds: int = 300) -> None:
+async def _queued_stage_d_task_ids_in_broker_async(max_scan: int = 5000) -> set[str] | None:
+    """Return Stage D task IDs currently waiting in the Celery Redis list, or None if unreadable/too large."""
+    try:
+        import base64
+        import json
+        import redis.asyncio as aioredis
+
+        client = aioredis.from_url(str(get_settings().celery_broker_url), socket_connect_timeout=1.0, socket_timeout=1.0)
+        try:
+            qlen = await client.llen("celery")
+            if qlen == 0:
+                return set()
+            if qlen > max_scan:
+                return None
+            raw_items = await client.lrange("celery", 0, -1)
+        finally:
+            await client.aclose()
+
+        queued: set[str] = set()
+        for raw in raw_items:
+            try:
+                msg = json.loads(raw)
+                headers = msg.get("headers") or {}
+                if headers.get("task") != "pdf.extract_stage_d":
+                    continue
+                body_b64 = msg.get("body")
+                if body_b64:
+                    decoded = json.loads(base64.b64decode(body_b64).decode("utf-8"))
+                    if isinstance(decoded, list) and decoded and isinstance(decoded[0], list) and decoded[0]:
+                        queued.add(str(decoded[0][0]))
+                        continue
+                argsrepr = str(headers.get("argsrepr") or "")
+                for token in argsrepr.strip("()[]").split(","):
+                    cleaned = token.strip().strip("'\"")
+                    if cleaned:
+                        queued.add(cleaned)
+                        break
+            except Exception:  # noqa: BLE001
+                continue
+        return queued
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _extract_stage_d_ids_from_worker_tasks(worker_map: dict | None) -> set[str]:
+    ids: set[str] = set()
+    if not worker_map:
+        return ids
+    for tasks in worker_map.values():
+        if not tasks:
+            continue
+        for t in tasks:
+            if t.get("name") != "pdf.extract_stage_d":
+                continue
+            args = t.get("args")
+            if isinstance(args, (list, tuple)) and args:
+                ids.add(str(args[0]))
+            elif isinstance(args, str):
+                for token in args.strip("()[]").split(","):
+                    cleaned = token.strip().strip("'\"")
+                    if cleaned:
+                        ids.add(cleaned)
+                        break
+    return ids
+
+
+async def _in_flight_stage_d_task_ids_on_workers_async() -> set[str] | None:
+    """Return Stage D task IDs currently active or reserved on Celery workers, or None if inspect fails."""
+    import asyncio
+
+    def _inspect() -> set[str] | None:
+        try:
+            insp = celery_app.control.inspect(timeout=1.5)
+            active = insp.active()
+            reserved = insp.reserved()
+            if active is None and reserved is None:
+                return None
+            return _extract_stage_d_ids_from_worker_tasks(active) | _extract_stage_d_ids_from_worker_tasks(reserved)
+        except Exception:  # noqa: BLE001
+            return None
+
+    return await asyncio.to_thread(_inspect)
+
+
+async def _mark_stage_d_enqueued_async(task_id: str, ttl_seconds: int = 240) -> None:
     try:
         import redis.asyncio as aioredis
 
@@ -459,10 +543,18 @@ async def recover_pending_stage_d_tasks(
     if enqueue_only:
         dispatched: list[uuid.UUID] = []
         now = _now()
+        queued_in_broker = await _queued_stage_d_task_ids_in_broker_async()
+        in_flight_on_workers = await _in_flight_stage_d_task_ids_on_workers_async()
         for t in tasks:
             tid_str = str(t.id)
-            if await _is_stage_d_enqueued_async(tid_str):
+            if queued_in_broker is not None and tid_str in queued_in_broker:
                 continue
+            if in_flight_on_workers is not None and tid_str in in_flight_on_workers:
+                continue
+            if await _is_stage_d_enqueued_async(tid_str):
+                # Recover only if we positively verified the task is neither queued nor reserved/active on workers.
+                if queued_in_broker is None or in_flight_on_workers is None or tid_str in queued_in_broker:
+                    continue
             try:
                 extract_stage_d_task.delay(tid_str)
                 await _mark_stage_d_enqueued_async(tid_str)
